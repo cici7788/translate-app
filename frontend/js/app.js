@@ -371,36 +371,51 @@ const App = (() => {
       return;
     }
 
-    els.voiceBtn.addEventListener('click', () => {
-      const isListening = els.voiceBtn.classList.contains('listening');
-      if (isListening) {
-        Speech.stopListening();
-        els.voiceBtn.classList.remove('listening');
-        els.voiceBtn.textContent = '🎤';
-        return;
-      }
+    let isRecording = false;
 
+    function startRecording() {
+      isRecording = true;
       els.voiceBtn.classList.add('listening');
       els.voiceBtn.textContent = '🔴';
+      showToast('🎙️ 录音中，再次点击停止', 2000);
 
       Speech.startListening({
-        onResult: (text) => {
+        onInterimResult: (text) => {
+          // Live update the input box with current transcript (overwrite)
           els.inputText.value = text;
           state.inputText = text;
-          els.voiceBtn.classList.remove('listening');
-          els.voiceBtn.textContent = '🎤';
           updateTranslateBtn();
         },
         onError: (msg) => {
           showToast(msg);
-          els.voiceBtn.classList.remove('listening');
-          els.voiceBtn.textContent = '🎤';
+          stopRecordingUI();
         },
-        onStart: () => {
-          showToast('正在聆听...', 1500);
+        onStart: () => {},
+        onEnd: () => {
+          // Recording ended (user stopped, or browser timed out)
+          stopRecordingUI();
         },
-        onEnd: () => {},
       });
+    }
+
+    function stopRecording() {
+      Speech.stopListening();
+      stopRecordingUI();
+      // Text stays in input box — user reviews and clicks translate manually
+    }
+
+    function stopRecordingUI() {
+      isRecording = false;
+      els.voiceBtn.classList.remove('listening');
+      els.voiceBtn.textContent = '🎤';
+    }
+
+    els.voiceBtn.addEventListener('click', () => {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
     });
   }
 

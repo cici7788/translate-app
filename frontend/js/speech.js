@@ -14,13 +14,15 @@ const Speech = (() => {
   }
 
   /**
-   * Start listening for Chinese speech.
-   * @param {function} onResult - Callback with the recognized text (string)
+   * Start continuous listening for Chinese speech.
+   * Interim results are streamed in real time; recording continues until
+   * stopListening() is called (no auto-stop on pauses).
+   * @param {function} onInterimResult - Callback with full transcript (final + interim)
    * @param {function} onError - Callback with error message (string)
    * @param {function} onStart - Callback when recognition starts
    * @param {function} onEnd - Callback when recognition ends
    */
-  function startListening({ onResult, onError, onStart, onEnd }) {
+  function startListening({ onInterimResult, onError, onStart, onEnd }) {
     if (!isSTTSupported()) {
       onError && onError('此浏览器不支持语音输入，请手动输入文字');
       return;
@@ -34,7 +36,8 @@ const Speech = (() => {
 
       recognition = new SpeechRecognition();
       recognition.lang = 'zh-CN';
-      recognition.interimResults = false;
+      recognition.continuous = true;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => onStart && onStart();
@@ -60,8 +63,14 @@ const Speech = (() => {
         onError && onError(msg);
       };
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        onResult && onResult(transcript);
+        // Build transcript from ALL results (not just from resultIndex).
+        // results are updated in-place by the browser — no duplication.
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        console.log('[STT] onresult — segments:', event.results.length, 'resultIndex:', event.resultIndex, 'transcript:', transcript);
+        onInterimResult && onInterimResult(transcript);
       };
 
       recognition.start();
@@ -70,10 +79,14 @@ const Speech = (() => {
     }
   }
 
-  /** Stop ongoing recognition */
+  /** Gracefully stop ongoing recognition (processing final results) */
   function stopListening() {
     if (recognition) {
-      recognition.abort();
+      try {
+        recognition.stop();
+      } catch (_) {
+        // Already stopped
+      }
       recognition = null;
     }
   }
