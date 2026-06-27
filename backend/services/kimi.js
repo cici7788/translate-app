@@ -7,7 +7,7 @@
  *
  * Until then, this always returns { status: "unavailable" }.
  */
-async function translateKimi(_text, _targetLang) {
+async function translateKimi(_text, _targetLang, _scene) {
   const apiKey = process.env.KIMI_API_KEY;
   if (!apiKey) {
     return { status: 'unavailable', reason: 'Kimi API is not yet connected' };
@@ -16,7 +16,7 @@ async function translateKimi(_text, _targetLang) {
   // ---- Future implementation when API key is available ----
   const { buildSystemPrompt } = require('./systemPrompt');
 
-  const systemPrompt = buildSystemPrompt(_targetLang);
+  const systemPrompt = buildSystemPrompt(_targetLang, _scene);
   const userMessage = `${_text}\n\n请把以上内容翻译成${_targetLang}`;
 
   const response = await fetch('https://api.moonshot.cn/v1/chat/completions', {

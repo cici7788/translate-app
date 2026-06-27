@@ -4,13 +4,13 @@ const { buildSystemPrompt } = require('./systemPrompt');
  * DeepSeek translation service.
  * API docs: https://platform.deepseek.com/api-docs
  */
-async function translateDeepSeek(text, targetLang) {
+async function translateDeepSeek(text, targetLang, scene) {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) {
     return { status: 'unavailable', reason: 'DEEPSEEK_API_KEY is not configured' };
   }
 
-  const systemPrompt = buildSystemPrompt(targetLang);
+  const systemPrompt = buildSystemPrompt(targetLang, scene);
   const userMessage = `${text}\n\n请把以上内容翻译成${targetLang}`;
 
   const response = await fetch('https://api.deepseek.com/v1/chat/completions', {

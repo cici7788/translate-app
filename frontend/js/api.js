@@ -9,13 +9,14 @@ const TranslateAPI = (() => {
    * @param {string} text - Chinese text to translate
    * @param {string} targetLang - Target language name (英语, 俄语, 法语, 日语)
    * @param {string} engine - Engine key (deepseek, kimi, qwen)
+   * @param {string} scene - Scene key (chat, work, social)
    * @returns {Promise<{status: string, result?: string, reason?: string}>}
    */
-  async function translate(text, targetLang, engine) {
+  async function translate(text, targetLang, engine, scene) {
     const res = await fetch(BASE, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, targetLang, engine }),
+      body: JSON.stringify({ text, targetLang, engine, scene }),
     });
 
     if (!res.ok) {

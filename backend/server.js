@@ -23,7 +23,7 @@ const engines = {
 
 // POST /api/translate
 app.post('/api/translate', async (req, res) => {
-  const { text, targetLang, engine } = req.body;
+  const { text, targetLang, engine, scene } = req.body;
 
   // Validate input
   if (!text || !text.trim()) {
@@ -40,7 +40,7 @@ app.post('/api/translate', async (req, res) => {
   }
 
   try {
-    const result = await engines[engine](text.trim(), targetLang);
+    const result = await engines[engine](text.trim(), targetLang, scene || 'chat');
     return res.json(result);
   } catch (err) {
     console.error(`[${engine}] Translation error:`, err.message);

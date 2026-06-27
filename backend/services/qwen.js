@@ -5,13 +5,13 @@ const { buildSystemPrompt } = require('./systemPrompt');
  * API docs: https://help.aliyun.com/zh/model-studio/
  * Uses OpenAI-compatible endpoint.
  */
-async function translateQwen(text, targetLang) {
+async function translateQwen(text, targetLang, scene) {
   const apiKey = process.env.DASHSCOPE_API_KEY;
   if (!apiKey) {
     return { status: 'unavailable', reason: 'DASHSCOPE_API_KEY is not configured' };
   }
 
-  const systemPrompt = buildSystemPrompt(targetLang);
+  const systemPrompt = buildSystemPrompt(targetLang, scene);
   const userMessage = `${text}\n\n请把以上内容翻译成${targetLang}`;
 
   const response = await fetch(

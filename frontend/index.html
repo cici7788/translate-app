@@ -19,6 +19,9 @@
     <header class="app-header">
       <h1>🌐 口语化翻译工具</h1>
       <p class="subtitle">像母语者一样自然地聊天</p>
+      <button id="historyBtn" class="btn-icon btn-history" title="历史记录" aria-label="历史记录">
+        📋
+      </button>
     </header>
 
     <!-- Input Section -->
@@ -26,14 +29,20 @@
       <div class="input-row">
         <textarea
           id="inputText"
-          placeholder="输入中文，然后选择目标语言和引擎..."
+          placeholder="输入中文..."
           rows="3"
           autofocus
         ></textarea>
-        <button id="voiceBtn" class="btn-icon btn-voice" title="语音输入" aria-label="语音输入">
-          🎤
-        </button>
+        <div class="input-actions">
+          <button id="voiceBtn" class="btn-icon btn-voice" title="语音输入" aria-label="语音输入">
+            🎤
+          </button>
+        </div>
       </div>
+
+      <button id="translateBtn" class="btn-translate" disabled>
+        🌐 翻译
+      </button>
 
       <!-- Language Selector -->
       <div class="control-group">
@@ -46,7 +55,16 @@
           <button class="btn-chip" data-lang="法语">🇫🇷 法语</button>
           <button class="btn-chip" data-lang="西班牙语">🇪🇸 西班牙语</button>
           <button class="btn-chip" data-lang="德语">🇩🇪 德语</button>
-          <button class="btn-chip" data-lang="粤语">🇭🇰 粤语</button>
+        </div>
+      </div>
+
+      <!-- Scene Selector -->
+      <div class="control-group">
+        <label class="control-label">场景</label>
+        <div class="btn-group scene-group" id="sceneGroup">
+          <button class="btn-chip active" data-scene="chat">💬 日常聊天</button>
+          <button class="btn-chip" data-scene="work">💼 工作场合</button>
+          <button class="btn-chip" data-scene="social">📱 社交媒体发帖</button>
         </div>
       </div>
 
@@ -69,13 +87,34 @@
       <div id="resultCard" class="result-card placeholder">
         <div class="result-placeholder">
           <span class="placeholder-icon">💬</span>
-          <p>输入文字开始翻译</p>
+          <p>输入文字，点击「翻译」按钮</p>
         </div>
       </div>
     </section>
 
     <!-- Toast -->
     <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- History Drawer Overlay -->
+  <div id="drawerOverlay" class="drawer-overlay hidden" onclick="App.closeHistory()"></div>
+
+  <!-- History Drawer -->
+  <div id="historyDrawer" class="drawer hidden">
+    <div class="drawer-header">
+      <h2>📋 历史记录</h2>
+      <button class="btn-icon drawer-close" onclick="App.closeHistory()" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer-search">
+      <input type="text" id="historySearch" placeholder="🔍 搜索原文或译文..." autocomplete="off">
+    </div>
+    <div class="drawer-list" id="historyList">
+      <!-- Rendered by JS -->
+    </div>
+    <div id="historyEmpty" class="history-empty hidden">
+      <span>📭</span>
+      <p>暂无翻译记录</p>
+    </div>
   </div>
 
   <script src="/js/api.js"></script>
