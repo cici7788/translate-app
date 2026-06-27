@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: translate-app
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DASHSCOPE_API_KEY
+        sync: false
+      - key: KIMI_API_KEY
+        sync: false
+      - key: NODE_ENV
+        value: "production"
